@@ -576,8 +576,8 @@ export function KanbanBoard() {
     const isActiveATask = activeData?.type === "Task";
     const isOverATask = overData?.type === "Task";
 
-    // console.log('Is active a task:', isActiveATask);
-    // console.log('Is over a task:', isOverATask);
+    console.log('Is active a task:', isActiveATask);
+    console.log('Is over a task:', isOverATask);
 
     // Only handle task reordering in onDragOver
     if (!isActiveATask) {
@@ -626,9 +626,13 @@ export function KanbanBoard() {
 
       // If tasks are in different columns, update the active task's status
       if (activeTask && overTask && activeTask.status !== overTask.status) {
-        console.log("********Task has moved to a different column");
+        console.log("********Task has moved to a different column and isover a task.",isOverATask);
         activeTask.status = overTask.status;
         activeTask.column_id = overTask.column_id;
+        // get new position
+        const newPosition = calculateGapPosition(tasks, activeTask.id, overIndex, activeTask.column_id);
+        activeTask.position = newPosition;
+        setTasks(arrayMove(tasks, activeIndex, overIndex));
       }
     }
 
@@ -647,10 +651,9 @@ export function KanbanBoard() {
         // Move the task to the end of the new column for visual feedback
         const targetIndex = overData.sortable.index; // Add to end of target column
         const newPosition = calculateGapPosition(tasks, activeTask.id, targetIndex, newColumnId);
+        console.log("New position:", newPosition);
         activeTask.position = newPosition;
-        overData.column.id = newColumnId;
-        activeTask.status = newColumnId;
-        setTasks([...tasks]); // Just update the task properties, don't reorder
+        setTasks(arrayMove(tasks, activeIndex, targetIndex)); // Just update the task properties, don't reorder
       }
     }
   }
