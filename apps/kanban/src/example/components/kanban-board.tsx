@@ -616,7 +616,8 @@ export function KanbanBoard() {
         );
         console.log("New position:", newPosition);
         activeTask.position = newPosition;
-        //setTasks(arrayMove(tasks, activeIndex, overIndex));
+        setTasks(arrayMove(tasks, activeIndex, overIndex));
+        //setTasks(tasks);
       }
     }
 
