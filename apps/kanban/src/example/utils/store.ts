@@ -29,6 +29,7 @@ export type Task = {
   status: Status;
   position: number;
   column_id: UniqueIdentifier;
+  index: number; // Index of the task within its column
 };
 
 export type State = {
@@ -50,33 +51,64 @@ const createInitialTasks = (): Task[] => {
       status: todoCol.id as Status,
       title: 'Project initiation and planning',
       position: 100,
-      column_id: todoCol.id
+      column_id: todoCol.id,
+      index: 0
     },
     {
       id: 'task2',
       status: todoCol.id as Status,
       title: 'Gather requirements from stakeholders',
       position: 200,
-      column_id: todoCol.id
+      column_id: todoCol.id,
+      index: 1
     },
     {
       id: 'task3',
       status: todoCol.id as Status,
       title: 'Design system architecture',
       position: 300,
-      column_id: todoCol.id
+      column_id: todoCol.id,
+      index: 2
     },
     {
       id: 'task4',
       status: todoCol.id as Status,
       title: 'Set up development environment',
       position: 400,
-      column_id: todoCol.id
+      column_id: todoCol.id,
+      index: 3
     }
   ];
 };
 
 const initialTasks = createInitialTasks();
+
+// Helper function to recalculate indices for all tasks
+const recalculateIndices = (tasks: Task[]): Task[] => {
+  const tasksByColumn = new Map<UniqueIdentifier, Task[]>();
+
+  // Group tasks by column
+  tasks.forEach(task => {
+    if (!tasksByColumn.has(task.column_id)) {
+      tasksByColumn.set(task.column_id, []);
+    }
+    tasksByColumn.get(task.column_id)!.push(task);
+  });
+
+  // Sort tasks in each column by position and assign indices
+  const updatedTasks: Task[] = [];
+  tasksByColumn.forEach((columnTasks) => {
+    const sortedTasks = columnTasks.sort((a, b) => a.position - b.position);
+    sortedTasks.forEach((task, index) => {
+      updatedTasks.push({
+        ...task,
+        index
+      });
+    });
+  });
+
+  return updatedTasks;
+};
 
 export type Actions = {
   addTask: (title: string, description?: string) => void;
@@ -108,7 +140,15 @@ export const useTaskStore = create<State & Actions>()((set) => ({
       return {
         tasks: [
           ...state.tasks,
-          { id: uuid(), title, description, status: firstColumnId as Status, position: nextPosition, column_id: firstColumnId }
+          {
+            id: uuid(),
+            title,
+            description,
+            status: firstColumnId as Status,
+            position: nextPosition,
+            column_id: firstColumnId,
+            index: tasksInFirstColumn.length
+          }
         ]
       };
     }),
@@ -134,7 +174,9 @@ export const useTaskStore = create<State & Actions>()((set) => ({
     set((state) => ({
       columns: state.columns.filter((col) => col.id !== id)
     })),
-  setTasks: (newTasks: Task[]) => set({ tasks: newTasks.sort((a, b) => a.position - b.position) }),
+  setTasks: (newTasks: Task[]) => set({
+    tasks: recalculateIndices(newTasks.sort((a, b) => a.position - b.position))
+  }),
   setCols: (newCols: Column[]) => set({ columns: newCols }),
   resetStore: () => set({ tasks: initialTasks, columns: defaultCols, draggedTask: null })
 }));

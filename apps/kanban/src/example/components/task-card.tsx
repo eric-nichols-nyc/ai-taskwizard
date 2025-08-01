@@ -78,6 +78,7 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
         <div className='ml-auto flex items-center gap-2'>
         <p className='text-sm font-medium'>{task.title}</p>
         <div className='font-mono text-xs'>
+            <p>Index: {task.index}</p>
             <p>Pos: {task.position }</p>
             <p>Col: {task.column_id}</p>
             <p>Sta: {task.status}</p>
