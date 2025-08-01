@@ -165,6 +165,7 @@ export class KanbanPositionCalculator {
       columnTasks: Task[],
       targetTaskId: string
     ): { position: number; needsRebalancing: boolean } {
+      console.log("calculateBeforePosition", columnTasks, targetTaskId);
       const targetIndex = columnTasks.findIndex(task => task.id === targetTaskId);
       if (targetIndex === -1) throw new Error(`Target task ${targetTaskId} not found`);
 

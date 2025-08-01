@@ -139,7 +139,7 @@ export function KanbanBoard() {
         console.log(newPosition, " Is Correct!! Position moved down");
       } else {
         console.log(newPosition, " Is Wrong!!");
-        throw new Error("Position moved down, but should have moved up");
+        //throw new Error("Position moved down, but should have moved up");
       }
       //return newPosition;
     }
@@ -159,7 +159,7 @@ export function KanbanBoard() {
         console.log(newPosition, " Is Correct!! Position moved up");
       } else {
         console.log(newPosition, " Is Wrong!!");
-        throw new Error("Position moved down, but should have moved up");
+        //throw new Error("Position moved down, but should have moved up");
       }
       //return newPosition;
     }
@@ -173,7 +173,7 @@ export function KanbanBoard() {
         console.log(newPosition, " Is Correct!! Position last in column");
       } else {
         console.log(newPosition, " Is Wrong!!");
-        throw new Error("Position moved down, but should have moved up");
+       // throw new Error("Position moved down, but should have moved up");
       }
       //return newPosition;
     }
@@ -498,7 +498,6 @@ export function KanbanBoard() {
 
     const isActiveATask = activeData?.type === "Task";
 
-    console.log('===============================================onDragEnd');
     if (!hasDraggableData(active)) return;
     if (activeId === overId) return;
     // Handle Column reordering
@@ -511,7 +510,6 @@ export function KanbanBoard() {
     }
     // // Handle Task reordering
     if (!isActiveATask) return;
-    console.log('===============================================isActiveATask', isActiveATask);
     const isOverATask = overData?.type === 'Task';
     const isOverAColumn = overData?.type === 'Column';
     const activeIndex = tasks.findIndex((t) => t.id === activeId);
@@ -521,7 +519,6 @@ export function KanbanBoard() {
     if (isOverATask) {
       const overIndex = tasks.findIndex((t) => t.id === overId);
       const overTask = tasks[overIndex];
-      console.log('===============================================overTask', overTask);
       if (!overTask) return;
       // Log the move operation
       logMoveOperation({
@@ -612,9 +609,12 @@ export function KanbanBoard() {
           "to index",
           overIndex
         );
+
+        const columnTasks = tasks.filter((t) => t.column_id === activeTask.column_id);
+        //const targetIndex = columnTasks.findIndex((t) => t.id === overId);
         // call calculateGapPosition, and set the position of the active task to the new position
         const newPosition = calculateGapPosition(
-          tasks,
+          columnTasks,
           activeTask.id,
           overIndex,
           activeTask.column_id
@@ -629,8 +629,10 @@ export function KanbanBoard() {
         console.log("********Task has moved to a different column and isover a task.",isOverATask);
         activeTask.status = overTask.status;
         activeTask.column_id = overTask.column_id;
+        const columnTasks = tasks.filter((t) => t.column_id === activeTask.column_id);
+        const overIndex = overData.sortable.index;
         // get new position
-        const newPosition = calculateGapPosition(tasks, activeTask.id, overIndex, activeTask.column_id);
+        const newPosition = calculateGapPosition(columnTasks, activeTask.id, overIndex, activeTask.column_id);
         activeTask.position = newPosition;
         setTasks(arrayMove(tasks, activeIndex, overIndex));
       }
@@ -649,8 +651,9 @@ export function KanbanBoard() {
         activeTask.column_id = newColumnId;
 
         // Move the task to the end of the new column for visual feedback
+        const columnTasks = tasks.filter((t) => t.column_id === newColumnId);
         const targetIndex = overData.sortable.index; // Add to end of target column
-        const newPosition = calculateGapPosition(tasks, activeTask.id, targetIndex, newColumnId);
+        const newPosition = calculateGapPosition(columnTasks, activeTask.id, targetIndex, newColumnId);
         console.log("New position:", newPosition);
         activeTask.position = newPosition;
         setTasks(arrayMove(tasks, activeIndex, targetIndex)); // Just update the task properties, don't reorder

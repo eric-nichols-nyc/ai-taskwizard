@@ -5,7 +5,6 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cva } from 'class-variance-authority';
 import { IconGripVertical } from '@tabler/icons-react';
-import { Badge } from '@turbo-with-tailwind-v4/design-system/components/ui/badge';
 
 // export interface Task {
 //   id: UniqueIdentifier;
@@ -66,22 +65,6 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
         dragging: isOverlay ? 'overlay' : isDragging ? 'over' : undefined
       })}
     >
-      {/* <CardHeader className='space-between border-secondary relative flex flex-row border-b-2 px-3 py-3'>
-        <Button
-          variant={'ghost'}
-          {...attributes}
-          {...listeners}
-          className='text-secondary-foreground/50 -ml-2 h-auto cursor-grab p-1'
-        >
-          <IconGripVertical size={16} />
-          <span className='sr-only'>Move task</span>
-        </Button>
-        <div className='ml-auto flex items-center gap-2'>
-          <Badge variant={'outline'} className='font-semibold'>
-            {task.position }
-          </Badge>
-        </div>
-      </CardHeader> */}
       <CardContent className='flex px-3 pt-3 pb-6 text-left whitespace-pre-wrap'>
       <Button
           variant={'ghost'}
@@ -94,9 +77,11 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
         </Button>
         <div className='ml-auto flex items-center gap-2'>
         <p className='text-sm font-medium'>{task.title}</p>
-        <Badge variant={'outline'} className='font-semibold'>
-            {task.position }
-          </Badge>
+        <div className='font-mono text-xs'>
+            <p>Pos: {task.position }</p>
+            <p>Col: {task.column_id}</p>
+            <p>Sta: {task.status}</p>
+          </div>
         </div>
       </CardContent>
     </Card>
