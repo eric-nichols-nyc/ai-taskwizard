@@ -1,25 +1,24 @@
 import { create } from 'zustand';
 import { v4 as uuid } from 'uuid';
-import { persist } from 'zustand/middleware';
 import { UniqueIdentifier } from '@dnd-kit/core';
 import { Column } from '../components/board-column';
 
-export type Status = (typeof defaultCols)[number]['id'];
-
 const defaultCols = [
   {
-    id: uuid(),
+    id: 'col-todo',
     title: 'Todo'
   },
   {
-    id: uuid(),
+    id: 'col-in-progress',
     title: 'In Progress'
   },
   {
-    id: uuid(),
+    id: 'col-done',
     title: 'Done'
   }
 ] satisfies Column[];
+
+export type Status = (typeof defaultCols)[number]['id'];
 
 export type ColumnId = (typeof defaultCols)[number]['id'];
 
@@ -48,28 +47,28 @@ const createInitialTasks = (): Task[] => {
   return [
     {
       id: 'task1',
-      status: todoCol.id,
+      status: todoCol.id as Status,
       title: 'Project initiation and planning',
       position: 100,
       column_id: todoCol.id
     },
     {
       id: 'task2',
-      status: todoCol.id,
+      status: todoCol.id as Status,
       title: 'Gather requirements from stakeholders',
       position: 200,
       column_id: todoCol.id
     },
     {
       id: 'task3',
-      status: todoCol.id,
+      status: todoCol.id as Status,
       title: 'Design system architecture',
       position: 300,
       column_id: todoCol.id
     },
     {
       id: 'task4',
-      status: todoCol.id,
+      status: todoCol.id as Status,
       title: 'Set up development environment',
       position: 400,
       column_id: todoCol.id
@@ -91,56 +90,51 @@ export type Actions = {
   resetStore: () => void;
 };
 
-export const useTaskStore = create<State & Actions>()(
-  persist(
-    (set) => ({
-      tasks: initialTasks,
-      columns: defaultCols,
-      draggedTask: null,
-      addTask: (title: string, description?: string) =>
-        set((state) => {
-          // Find the highest position in the first column and add 1
-          const firstColumnId = state.columns[0]?.id;
-          if (!firstColumnId) return state;
+export const useTaskStore = create<State & Actions>()((set) => ({
+  tasks: initialTasks,
+  columns: defaultCols,
+  draggedTask: null,
+  addTask: (title: string, description?: string) =>
+    set((state) => {
+      // Find the highest position in the first column and add 1
+      const firstColumnId = state.columns[0]?.id;
+      if (!firstColumnId) return state;
 
-          const tasksInFirstColumn = state.tasks.filter(task => task.status === firstColumnId);
-          const nextPosition = tasksInFirstColumn.length > 0
-            ? Math.max(...tasksInFirstColumn.map(task => task.position)) + 1
-            : 0;
+      const tasksInFirstColumn = state.tasks.filter(task => task.status === firstColumnId);
+      const nextPosition = tasksInFirstColumn.length > 0
+        ? Math.max(...tasksInFirstColumn.map(task => task.position)) + 1
+        : 0;
 
-          return {
-            tasks: [
-              ...state.tasks,
-              { id: uuid(), title, description, status: firstColumnId, position: nextPosition, column_id: firstColumnId }
-            ]
-          };
-        }),
-      updateCol: (id: UniqueIdentifier, newName: string) =>
-        set((state) => ({
-          columns: state.columns.map((col) =>
-            col.id === id ? { ...col, title: newName } : col
-          )
-        })),
-      addCol: (title: string) =>
-        set((state) => ({
-          columns: [
-            ...state.columns,
-            { title, id: uuid() }
-          ]
-        })),
-      dragTask: (id: string | null) => set({ draggedTask: id }),
-      removeTask: (id: string) =>
-        set((state) => ({
-          tasks: state.tasks.filter((task) => task.id !== id)
-        })),
-      removeCol: (id: UniqueIdentifier) =>
-        set((state) => ({
-          columns: state.columns.filter((col) => col.id !== id)
-        })),
-      setTasks: (newTasks: Task[]) => set({ tasks: newTasks.sort((a, b) => a.position - b.position) }),
-      setCols: (newCols: Column[]) => set({ columns: newCols }),
-      resetStore: () => set({ tasks: initialTasks, columns: defaultCols, draggedTask: null })
+      return {
+        tasks: [
+          ...state.tasks,
+          { id: uuid(), title, description, status: firstColumnId as Status, position: nextPosition, column_id: firstColumnId }
+        ]
+      };
     }),
-    { name: 'task-store', skipHydration: false }
-  )
-);
+  updateCol: (id: UniqueIdentifier, newName: string) =>
+    set((state) => ({
+      columns: state.columns.map((col) =>
+        col.id === id ? { ...col, title: newName } : col
+      )
+    })),
+  addCol: (title: string) =>
+    set((state) => ({
+      columns: [
+        ...state.columns,
+        { title, id: uuid() }
+      ]
+    })),
+  dragTask: (id: string | null) => set({ draggedTask: id }),
+  removeTask: (id: string) =>
+    set((state) => ({
+      tasks: state.tasks.filter((task) => task.id !== id)
+    })),
+  removeCol: (id: UniqueIdentifier) =>
+    set((state) => ({
+      columns: state.columns.filter((col) => col.id !== id)
+    })),
+  setTasks: (newTasks: Task[]) => set({ tasks: newTasks.sort((a, b) => a.position - b.position) }),
+  setCols: (newCols: Column[]) => set({ columns: newCols }),
+  resetStore: () => set({ tasks: initialTasks, columns: defaultCols, draggedTask: null })
+}));
