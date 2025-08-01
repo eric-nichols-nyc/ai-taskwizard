@@ -24,7 +24,6 @@ import { TaskCard } from "./task-card";
 // import { coordinateGetter } from "./multipleContainersKeyboardPreset";
 
 export function KanbanBoard() {
-  // const [columns, setColumns] = useState<Column[]>(defaultCols);
   const columns = useTaskStore((state) => state.columns);
   const setColumns = useTaskStore((state) => state.setCols);
   const pickedUpTaskColumn = useRef<ColumnId | null>(null);
@@ -90,6 +89,10 @@ export function KanbanBoard() {
       .filter((task) => task.column_id === columnId)
       .sort((a, b) => a.position - b.position);
 
+    if (columnTasks.length <= 1) {
+      return 100;
+    }
+
     // get the task that is being moved
     const task = tasks.find((t) => t.id === taskId);
     if (!task) {
@@ -105,53 +108,72 @@ export function KanbanBoard() {
     let newPosition = currentPosition;
     //if the current index is greater than the target index, we need to move the task down
     if (targetIndex > currentIndex && targetIndex !== columnTasks.length - 1) {
-      console.log("➡️ currentIndex is greater than targetIndex, moving task DOWN after task at position", targetIndex, "and before task at position", targetIndex + 1);
-      newPosition = (columnTasks[targetIndex]?.position + columnTasks[targetIndex + 1]?.position) / 2;
-      if(newPosition > currentPosition) {
-        console.log(newPosition, ' Is Correct!! Position moved down')
+      console.log(
+        "➡️ currentIndex is greater than targetIndex, moving task DOWN after task at position",
+        targetIndex,
+        "and before task at position",
+        targetIndex + 1
+      );
+      newPosition =
+        (columnTasks[targetIndex]?.position +
+          columnTasks[targetIndex + 1]?.position) /
+        2;
+      if (newPosition > currentPosition) {
+        console.log(newPosition, " Is Correct!! Position moved down");
       } else {
-        console.log(newPosition, ' Is Wrong!!')
+        console.log(newPosition, " Is Wrong!!");
+        throw new Error("Position moved down, but should have moved up");
       }
-      console.log("newPosition", newPosition);
       //return newPosition;
     }
     // we need to move the task up if the target index is less than the current index and the target index is not 0
     if (targetIndex < currentIndex && targetIndex !== 0) {
-      console.log("⬅️ currentIndex is less than targetIndex, moving task UP before task at position", targetIndex, "and after task at position", targetIndex - 1);
-      newPosition = (columnTasks[targetIndex]?.position + columnTasks[targetIndex - 1]?.position) / 2;
-      if(newPosition < currentPosition) {
-        console.log(newPosition, ' Is Correct!! Position moved up')
+      console.log(
+        "⬅️ currentIndex is less than targetIndex, moving task UP before task at position",
+        targetIndex,
+        "and after task at position",
+        targetIndex - 1
+      );
+      newPosition =
+        (columnTasks[targetIndex]?.position +
+          columnTasks[targetIndex - 1]?.position) /
+        2;
+      if (newPosition < currentPosition) {
+        console.log(newPosition, " Is Correct!! Position moved up");
       } else {
-        console.log(newPosition, ' Is Wrong!!')
-        throw new Error('Position moved down, but should have moved up');
+        console.log(newPosition, " Is Wrong!!");
+        throw new Error("Position moved down, but should have moved up");
       }
       //return newPosition;
     }
     // we need to move the task down if the target index is the last index
     if (targetIndex === columnTasks.length - 1) {
-      console.log("⬇️ targetIndex is the last index, moving task to the bottom");
+      console.log(
+        "⬇️ targetIndex is the last index, moving task to the bottom"
+      );
       newPosition = columnTasks[columnTasks.length - 1]?.position + 100;
-      if(newPosition > currentPosition) {
-        console.log(newPosition, ' Is Correct!! Position last in column')
+      if (newPosition > currentPosition) {
+        console.log(newPosition, " Is Correct!! Position last in column");
       } else {
-        console.log(newPosition, ' Is Wrong!!')
-        throw new Error('Position moved down, but should have moved up');
+        console.log(newPosition, " Is Wrong!!");
+        throw new Error("Position moved down, but should have moved up");
       }
       //return newPosition;
     }
     // we need to move the task up if the target index is the first index
     if (targetIndex === 0) {
-      console.log("⬆️ targetIndex is the first index, moving task to the top, if moviing to the top position and column has no task return 100, else return, columnTasks[0]?.position / 2 || 100");
+      console.log(
+        "⬆️ targetIndex is the first index, moving task to the top, if moviing to the top position and column has no task return 100, else return, columnTasks[0]?.position / 2 || 100"
+      );
       newPosition = columnTasks[0]?.position / 2 || 100;
-      if(newPosition < currentPosition) {
-        console.log(newPosition, ' Is Correct!! Position first in column')
+      if (newPosition < currentPosition) {
+        console.log(newPosition, " Is Correct!! Position first in column");
       } else {
-        console.log(newPosition, ' Is Wrong!!')
-        throw new Error('Position moved down, but should have moved up');
+        console.log(newPosition, " Is Wrong!!");
+        throw new Error("Position moved down, but should have moved up");
       }
       //return newPosition;
     }
-
 
     //console.log("currentPosition", currentPosition);
     return newPosition;
@@ -193,86 +215,86 @@ export function KanbanBoard() {
   // Function to recalculate all gap positions in a column
 
   // Function to log gap position calculation
-  const logGapPositionCalculation = (
-    taskId: string,
-    taskTitle: string,
-    fromIndex: number,
-    toIndex: number,
-    columnId: UniqueIdentifier,
-    newPosition: number
-  ) => {
-    console.log("🎯 GAP POSITION CALCULATION:", {
-      task: taskTitle,
-      taskId: taskId,
-      fromIndex: fromIndex,
-      toIndex: toIndex,
-      columnId: columnId,
-      newPosition: newPosition,
-      timestamp: new Date().toISOString(),
-    });
-  };
+  // const logGapPositionCalculation = (
+  //   taskId: string,
+  //   taskTitle: string,
+  //   fromIndex: number,
+  //   toIndex: number,
+  //   columnId: UniqueIdentifier,
+  //   newPosition: number
+  // ) => {
+  //   console.log("🎯 GAP POSITION CALCULATION:", {
+  //     task: taskTitle,
+  //     taskId: taskId,
+  //     fromIndex: fromIndex,
+  //     toIndex: toIndex,
+  //     columnId: columnId,
+  //     newPosition: newPosition,
+  //     timestamp: new Date().toISOString(),
+  //   });
+  // };
 
   // Helper method to move a task to a new position within the same column
-  const moveTaskToNewPosition = (
-    activeTask: Task,
-    overTask: Task,
-    activeIndex: number
-  ) => {
-    console.log("Moving task to new position within same column");
+  // const moveTaskToNewPosition = (
+  //   activeTask: Task,
+  //   overTask: Task,
+  //   activeIndex: number
+  // ) => {
+  //   console.log("Moving task to new position within same column");
 
-    const columnTasks = tasks.filter(
-      (t) => t.column_id === activeTask.column_id
-    );
-    const targetIndex = columnTasks.findIndex((t) => t.id === overTask.id);
-    const newPosition = calculateGapPosition(
-      tasks,
-      targetIndex,
-      activeTask.column_id
-    );
+  //   const columnTasks = tasks.filter(
+  //     (t) => t.column_id === activeTask.column_id
+  //   );
+  //   const targetIndex = columnTasks.findIndex((t) => t.id === overTask.id);
+  //   const newPosition = calculateGapPosition(
+  //     tasks,
+  //     targetIndex,
+  //     activeTask.column_id
+  //   );
 
-    logGapPositionCalculation(
-      activeTask.id,
-      activeTask.title,
-      activeIndex,
-      targetIndex,
-      activeTask.column_id,
-      newPosition
-    );
+  //   logGapPositionCalculation(
+  //     activeTask.id,
+  //     activeTask.title,
+  //     activeIndex,
+  //     targetIndex,
+  //     activeTask.column_id,
+  //     newPosition
+  //   );
 
-    activeTask.position = newPosition;
-  };
+  //   activeTask.position = newPosition;
+  // };
 
   // Helper method to move a task to a new column
-  const moveTaskToNewColumn = (
-    activeTask: Task,
-    targetColumnId: UniqueIdentifier,
-    activeIndex: number
-  ) => {
-    console.log("Moving task to new column:", targetColumnId);
+  // const moveTaskToNewColumn = (
+  //   activeTask: Task,
+  //   targetColumnId: UniqueIdentifier,
+  //   activeIndex: number
+  // ) => {
+  //   console.log("Moving task to new column:", targetColumnId);
 
-    // Calculate new position in the target column
-    const targetColumnTasks = tasks.filter(
-      (t) => t.column_id === targetColumnId
-    );
-    const newPosition = calculateGapPosition(
-      tasks,
-      targetColumnTasks.length,
-      targetColumnId
-    );
+  //   // Calculate new position in the target column
+  //   const targetColumnTasks = tasks.filter(
+  //     (t) => t.column_id === targetColumnId
+  //   );
+  //   const newPosition = calculateGapPosition(
+  //     tasks,
+  //     targetColumnTasks.length,
+  //     targetColumnId
+  //   );
 
-    logGapPositionCalculation(
-      activeTask.id,
-      activeTask.title,
-      activeIndex,
-      targetColumnTasks.length,
-      targetColumnId,
-      newPosition
-    );
+  //   logGapPositionCalculation(
+  //     activeTask.id,
+  //     activeTask.title,
+  //     activeIndex,
+  //     targetColumnTasks.length,
+  //     targetColumnId,
+  //     newPosition
+  //   );
 
-    activeTask.status = targetColumnId;
-    activeTask.column_id = targetColumnId;
-    activeTask.position = newPosition;
-  };
+  //   activeTask.status = targetColumnId;
+  //   activeTask.column_id = targetColumnId;
+  //   activeTask.position = newPosition;
+  // };
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -315,7 +337,7 @@ export function KanbanBoard() {
           startColumnIdx + 1
         } of ${columnsId.length}`;
       } else if (active.data.current?.type === "Task") {
-        pickedUpTaskColumn.current = active.data.current.task.column_id;
+        pickedUpTaskColumn.current = active.data.current.task.column_id as string;
         const { tasksInColumn, taskPosition, column } = getDraggingTaskData(
           active.id,
           pickedUpTaskColumn.current
@@ -342,7 +364,7 @@ export function KanbanBoard() {
       ) {
         const { tasksInColumn, taskPosition, column } = getDraggingTaskData(
           over.id,
-          over.data.current.task.column_id
+          over.data.current.task.column_id as string
         );
         if (over.data.current.task.column_id !== pickedUpTaskColumn.current) {
           return `Task ${
@@ -380,7 +402,7 @@ export function KanbanBoard() {
       ) {
         const { tasksInColumn, taskPosition, column } = getDraggingTaskData(
           over.id,
-          over.data.current.task.column_id
+          over.data.current.task.column_id as string
         );
         if (over.data.current.task.column_id !== pickedUpTaskColumn.current) {
           return `Task was dropped into column ${column?.title} in position ${
@@ -463,80 +485,66 @@ export function KanbanBoard() {
   }
 
   function onDragEnd(event: DragEndEvent) {
-    // const { active, over } = event;
-    // if (!over) return;
-    // const activeId = active.id;
-    // const overId = over.id;
-    // console.log('===============================================onDragEnd');
-    // if (!hasDraggableData(active)) return;
-    // const activeData = active.data.current;
-    // if (activeId === overId) return;
-    // // Handle Column reordering
-    // const isActiveAColumn = activeData?.type === 'Column';
-    // if (isActiveAColumn) {
-    //   const activeColumnIndex = columns.findIndex((col) => col.id === activeId);
-    //   const overColumnIndex = columns.findIndex((col) => col.id === overId);
-    //   setColumns(arrayMove(columns, activeColumnIndex, overColumnIndex));
-    //   return;
-    // }
+    const { active, over } = event;
+    if (!over) return;
+    const activeId = active.id;
+    const overId = over.id;
+    const activeData = active.data.current;
+    const overData = over.data.current;
+
+    const isActiveATask = activeData?.type === "Task";
+
+    console.log('===============================================onDragEnd');
+    if (!hasDraggableData(active)) return;
+    if (activeId === overId) return;
+    // Handle Column reordering
+    const isActiveAColumn = activeData?.type === 'Column';
+    if (isActiveAColumn) {
+      const activeColumnIndex = columns.findIndex((col) => col.id === activeId);
+      const overColumnIndex = columns.findIndex((col) => col.id === overId);
+      setColumns(arrayMove(columns, activeColumnIndex, overColumnIndex));
+      return;
+    }
     // // Handle Task reordering
-    // const isActiveATask = activeData?.type === 'Task';
-    // if (!isActiveATask) return;
-    // console.log('===============================================isActiveATask', isActiveATask);
-    //const overData = over.data.current;
-    // const isOverATask = overData?.type === 'Task';
-    // const isOverAColumn = overData?.type === 'Column';
-    // const activeIndex = tasks.findIndex((t) => t.id === activeId);
-    // const activeTask = tasks[activeIndex];
-    // if (!activeTask) return;
+    if (!isActiveATask) return;
+    console.log('===============================================isActiveATask', isActiveATask);
+    const isOverATask = overData?.type === 'Task';
+    const isOverAColumn = overData?.type === 'Column';
+    const activeIndex = tasks.findIndex((t) => t.id === activeId);
+    const activeTask = tasks[activeIndex];
+    if (!activeTask) return;
     // // Handle dropping Task over another Task
-    // if (isOverATask) {
-    //   const overIndex = tasks.findIndex((t) => t.id === overId);
-    //   const overTask = tasks[overIndex];
-    //   console.log('===============================================overTask', overTask);
-    //   if (!overTask) return;
-    //   // Log the move operation
-    //   logMoveOperation({
-    //     taskId: activeTask.id,
-    //     fromPosition: activeIndex,
-    //     toPosition: overIndex,
-    //     fromColumnId: activeTask.column_id,
-    //     toColumnId: overTask.column_id,
-    //     taskTitle: activeTask.title
-    //   });
-    //   // If moving to a different column
-    //   if (activeTask.column_id !== overTask.column_id) {
-    //     console.log('===============================================Moving to a different column');
-    //     moveTaskToNewColumn(activeTask, overTask.column_id, activeIndex);
-    //   } else {
-    //     // Moving within the same column
-    //     moveTaskToNewPosition(activeTask, overTask, activeIndex);
-    //   }
-    //   // Update the task in the store
-    //   setTasks([...tasks]);
-    //   setActiveColumn(null);
-    //   setActiveTask(null);
-    //}
+    if (isOverATask) {
+      const overIndex = tasks.findIndex((t) => t.id === overId);
+      const overTask = tasks[overIndex];
+      console.log('===============================================overTask', overTask);
+      if (!overTask) return;
+      // Log the move operation
+      logMoveOperation({
+        taskId: activeTask.id,
+        fromPosition: activeIndex,
+        toPosition: overIndex,
+        fromColumnId: activeTask.column_id,
+        toColumnId: overTask.column_id,
+        taskTitle: activeTask.title
+      });
+    }
     // Handle dropping Task over a Column
-    // if (isOverAColumn) {
-    //   const newColumnId = overId as ColumnId;
-    // Log the move operation
-    //   logMoveOperation({
-    //     taskId: activeTask.id,
-    //     fromPosition: activeIndex,
-    //     toPosition: activeIndex, // Same position, different column
-    //     fromColumnId: activeTask.column_id,
-    //     toColumnId: newColumnId,
-    //     taskTitle: activeTask.title
-    //   });
-    //   moveTaskToNewColumn(activeTask, newColumnId, activeIndex);
-    //   // Update the task in the store
-    //   setTasks([...tasks]);
-    // }
+    if (isOverAColumn) {
+      const newColumnId = overId as ColumnId;
+      // Log the move operation
+      logMoveOperation({
+        taskId: activeTask.id,
+        fromPosition: activeIndex,
+        toPosition: activeIndex, // Same position, different column
+        fromColumnId: activeTask.column_id,
+        toColumnId: newColumnId,
+        taskTitle: activeTask.title
+      });
+     }
   }
 
   function onDragOver(event: DragOverEvent) {
-    // Only handle visual feedback during drag, no position updates
     const { active, over } = event;
     if (!over) return;
 
@@ -548,7 +556,7 @@ export function KanbanBoard() {
       activeId === overId &&
       activeTask?.column_id === over.data.current?.task.column_id
     ) {
-      console.log('Same item, returning');
+      console.log("Same item, returning");
       return;
     }
     if (!hasDraggableData(active) || !hasDraggableData(over)) {
@@ -588,13 +596,6 @@ export function KanbanBoard() {
       // console.log('Active task status:', activeTask?.status);
       // console.log('Over task status:', overTask?.status);
 
-      // If tasks are in different columns, update the active task's status
-      if (activeTask && overTask && activeTask.status !== overTask.status) {
-        console.log("********Task has moved to a different column");
-        activeTask.status = overTask.status;
-        activeTask.column_id = overTask.column_id;
-      }
-
       // Reorder tasks for visual feedback during drag
       // This is crucial for animations to work properly
       if (
@@ -617,12 +618,19 @@ export function KanbanBoard() {
         console.log("New position:", newPosition);
         activeTask.position = newPosition;
         setTasks(arrayMove(tasks, activeIndex, overIndex));
-        //setTasks(tasks);
+      }
+
+      // If tasks are in different columns, update the active task's status
+      if (activeTask && overTask && activeTask.status !== overTask.status) {
+        console.log("********Task has moved to a different column");
+        activeTask.status = overTask.status;
+        activeTask.column_id = overTask.column_id;
       }
     }
 
     // Handle dropping a task over a column
     if (isActiveATask && overData?.type === "Column") {
+      console.log("Add new Task to Column, ", overData.column.title,)
       const activeIndex = tasks.findIndex((t) => t.id === activeId);
       const activeTask = tasks[activeIndex];
       const newColumnId = overId as ColumnId;
@@ -633,11 +641,12 @@ export function KanbanBoard() {
         activeTask.column_id = newColumnId;
 
         // Move the task to the end of the new column for visual feedback
-        const newIndex = tasks.length - 1; // Move to end for now, will be properly positioned in onDragEnd
-
-        if (activeIndex !== newIndex) {
-          setTasks(arrayMove(tasks, activeIndex, newIndex));
-        }
+        const targetIndex = overData.sortable.index; // Add to end of target column
+        const newPosition = calculateGapPosition(tasks, activeTask.id, targetIndex, newColumnId);
+        activeTask.position = newPosition;
+        overData.column.id = newColumnId;
+        activeTask.status = newColumnId;
+        setTasks([...tasks]); // Just update the task properties, don't reorder
       }
     }
   }
