@@ -89,6 +89,8 @@ export function KanbanBoard() {
       .filter((task) => task.column_id === columnId)
       .sort((a, b) => a.position - b.position);
 
+    console.log("columnTasks", columnTasks);
+
     if (columnTasks.length <= 1) {
       return 100;
     }
@@ -106,6 +108,21 @@ export function KanbanBoard() {
     console.log("targetIndex of active task", targetIndex);
     console.log("currentPosition of active task", currentPosition);
     let newPosition = currentPosition;
+
+        // we need to move the task up if the target index is the first index
+        if (targetIndex === 0) {
+          console.log(
+            "⬆️ targetIndex is the first index, moving task to the top, if moviing to the top position and column has no task return 100, else return, columnTasks[0]?.position / 2 || 100"
+          );
+          newPosition = columnTasks[0]?.position / 2 || 100;
+          if (newPosition < currentPosition) {
+            console.log(newPosition, " Is Correct!! Position first in column");
+          } else {
+            console.log(newPosition, " Is Wrong!!");
+            throw new Error("Position moved down, but should have moved up");
+          }
+          //return newPosition;
+        }
     //if the current index is greater than the target index, we need to move the task down
     if (targetIndex > currentIndex && targetIndex !== columnTasks.length - 1) {
       console.log(
@@ -160,20 +177,7 @@ export function KanbanBoard() {
       }
       //return newPosition;
     }
-    // we need to move the task up if the target index is the first index
-    if (targetIndex === 0) {
-      console.log(
-        "⬆️ targetIndex is the first index, moving task to the top, if moviing to the top position and column has no task return 100, else return, columnTasks[0]?.position / 2 || 100"
-      );
-      newPosition = columnTasks[0]?.position / 2 || 100;
-      if (newPosition < currentPosition) {
-        console.log(newPosition, " Is Correct!! Position first in column");
-      } else {
-        console.log(newPosition, " Is Wrong!!");
-        throw new Error("Position moved down, but should have moved up");
-      }
-      //return newPosition;
-    }
+
 
     //console.log("currentPosition", currentPosition);
     return newPosition;
