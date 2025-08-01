@@ -77,6 +77,22 @@ const createInitialTasks = (): Task[] => {
       position: 400,
       column_id: todoCol.id,
       index: 3
+    },
+    {
+      id: 'task5',
+      status: todoCol.id as Status,
+      title: 'Set up development environment',
+      position: 500,
+      column_id: todoCol.id,
+      index: 4
+    },
+    {
+      id: 'task6',
+      status: inProgressCol.id as Status,
+      title: 'Set up development environment',
+      position: 100,
+      column_id: inProgressCol.id,
+      index: 0
     }
   ];
 };

@@ -36,13 +36,6 @@ export function KanbanBoard() {
   const [isMounted, setIsMounted] = useState<boolean>(false);
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
-
-  // Debug logging
-  // console.log('Columns:', columns);
-  // console.log('Tasks:', tasks);
-  // console.log('Columns length:', columns.length);
-  // console.log('Tasks length:', tasks.length);
-
   // Function to log move operations
   const logMoveOperation = (moveData: {
     taskId: string;
@@ -186,9 +179,6 @@ export function KanbanBoard() {
     setIsMounted(true);
   }, [isMounted]);
 
-  // useEffect(() => {
-  //   useTaskStore.persist.rehydrate();
-  // }, []);
   if (!isMounted) return;
 
   function getDraggingTaskData(taskId: UniqueIdentifier, columnId: ColumnId) {
@@ -552,7 +542,7 @@ export function KanbanBoard() {
         const previousTasks =
           tasks.filter((t) => t.column_id === newColumnId) || [];
         const newPosition =
-          previousTasks[previousTasks.length - 1]?.position + 100 || 100;
+        previousTasks[previousTasks.length - 1]?.position + 100 || 100;
         activeTask.column_id = newColumnId;
 
         // Move the task to the end of the new column for visual feedback
