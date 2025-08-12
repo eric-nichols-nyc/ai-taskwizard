@@ -1,6 +1,6 @@
 import { Button } from '@turbo-with-tailwind-v4/design-system/components/ui/button';
 import { Card, CardContent } from '@turbo-with-tailwind-v4/design-system/components/ui/card';
-import { Task } from '../utils/store';
+import { Task } from '@turbo-with-tailwind-v4/database/types';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cva } from 'class-variance-authority';
@@ -78,7 +78,6 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
         <div className='ml-auto flex items-center gap-2'>
         <p className='text-sm font-medium'>{task.title}</p>
         <div className='font-mono text-xs'>
-            <p>Index: {task.index}</p>
             <p>Pos: {task.position }</p>
             <p>Col: {task.column_id}</p>
             <p>Sta: {task.status}</p>

@@ -1,5 +1,5 @@
-import { Task } from '../utils/store';
-import { useDndContext, type UniqueIdentifier } from '@dnd-kit/core';
+import { Task } from '@turbo-with-tailwind-v4/database/types';
+import { useDndContext } from '@dnd-kit/core';
 import { SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cva } from 'class-variance-authority';
@@ -10,11 +10,9 @@ import { Card, CardContent, CardHeader } from '@turbo-with-tailwind-v4/design-sy
 import { ColumnActions } from './column-action';
 import { TaskCard } from './task-card';
 import { ScrollArea, ScrollBar } from '@turbo-with-tailwind-v4/design-system/components/ui/scroll-area';
+import { Column } from '@turbo-with-tailwind-v4/database/types';
 
-export interface Column {
-  id: UniqueIdentifier;
-  title: string;
-}
+
 
 export type ColumnType = 'Column';
 
@@ -48,7 +46,7 @@ export function BoardColumn({ column, tasks, isOverlay }: BoardColumnProps) {
       column
     } satisfies ColumnDragData,
     attributes: {
-      roleDescription: `Column: ${column.title}`
+      roleDescription: `Column: ${column.name}`
     }
   });
 
@@ -85,7 +83,7 @@ export function BoardColumn({ column, tasks, isOverlay }: BoardColumnProps) {
           {...listeners}
           className='text-primary/50 relative -ml-2 h-auto cursor-grab p-1'
         >
-          <span className='sr-only'>{`Move column: ${column.title}`}</span>
+          <span className='sr-only'>{`Move column: ${column.name}`}</span>
           <IconGripVertical />
         </Button>
         {/* <span className="mr-auto mt-0!"> {column.title}</span> */}
@@ -93,7 +91,7 @@ export function BoardColumn({ column, tasks, isOverlay }: BoardColumnProps) {
           defaultValue={column.title}
           className="text-base mt-0! mr-auto"
         /> */}
-        <ColumnActions id={column.id} title={column.title} />
+        <ColumnActions id={column.id} title={column.name} />
       </CardHeader>
       <CardContent className='flex grow flex-col gap-4 overflow-x-hidden p-2'>
         <ScrollArea className='h-full'>

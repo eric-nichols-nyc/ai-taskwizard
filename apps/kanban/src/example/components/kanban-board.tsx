@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { hasDraggableData } from "../utils";
@@ -16,19 +16,23 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove } from "@dnd-kit/sortable";
-import type { Column } from "./board-column";
+import { SortableContext } from "@dnd-kit/sortable";
 import { BoardColumn, BoardContainer } from "./board-column";
 import NewSectionDialog from "./new-section-dialog";
 import { TaskCard } from "./task-card";
-import type { KanbanBoardData, Task } from "@turbo-with-tailwind-v4/database/types";
+import type { Task,Column } from "@turbo-with-tailwind-v4/database/types";
 // import { coordinateGetter } from "./multipleContainersKeyboardPreset";
-interface ColumnId {
+
+type ColumnId = string;
+
+type Board = {
   id: string;
+  name: string;
+  description?: string | null | undefined;
 }
 
 interface KanbanBoardProps {
-  board: KanbanBoardData | null;
+  board: Board;
   columns: Column[];
   tasks: Task[];
 }
@@ -44,7 +48,7 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
   console.log("columns = ", columns);
   console.log("tasks = ", tasks);
 
-  const pickedUpTaskColumn = useRef<ColumnId | null>(null);
+  const [pickedUpTaskColumn, setPickedUpTaskColumn] = useState<string | null>(null);
   const columnsId = useMemo(() => columns.map((col) => col.id), [columns]);
 
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
@@ -56,8 +60,8 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
     taskId: string;
     fromPosition: number;
     toPosition: number;
-    fromColumnId: UniqueIdentifier;
-    toColumnId: UniqueIdentifier;
+    fromColumnId: string;
+    toColumnId: string;
     taskTitle: string;
   }) => {
     console.log("🎯 MOVE OPERATION:", {
@@ -216,19 +220,19 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
       if (active.data.current?.type === "Column") {
         const startColumnIdx = columnsId.findIndex((id) => id === active.id);
         const startColumn = columns[startColumnIdx];
-        return `Picked up Column ${startColumn?.title} at position: ${
+        return `Picked up Column ${startColumn?.name} at position: ${
           startColumnIdx + 1
         } of ${columnsId.length}`;
       } else if (active.data.current?.type === "Task") {
-        pickedUpTaskColumn.current = active.data.current.task
-          .column_id as string;
+        setPickedUpTaskColumn(active.data.current.task
+          .column_id as string);
         const { tasksInColumn, taskPosition, column } = getDraggingTaskData(
           active.id,
-          pickedUpTaskColumn.current
+          pickedUpTaskColumn as string
         );
         return `Picked up Task ${active.data.current.task.title} at position: ${
           taskPosition + 1
-        } of ${tasksInColumn.length} in column ${column?.title}`;
+        } of ${tasksInColumn.length} in column ${column?.name}`;
       }
     },
     onDragOver({ active, over }) {
@@ -239,8 +243,8 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
         over.data.current?.type === "Column"
       ) {
         const overColumnIdx = columnsId.findIndex((id) => id === over.id);
-        return `Column ${active.data.current.column.title} was moved over ${
-          over.data.current.column.title
+        return `Column ${active.data.current.column.name} was moved over ${
+          over.data.current.column.name
         } at position ${overColumnIdx + 1} of ${columnsId.length}`;
       } else if (
         active.data.current?.type === "Task" &&
@@ -250,23 +254,23 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
           over.id,
           over.data.current.task.column_id as string
         );
-        if (over.data.current.task.column_id !== pickedUpTaskColumn.current) {
+        if (over.data.current.task.column_id !== pickedUpTaskColumn) {
           return `Task ${
             active.data.current.task.title
-          } was moved over column ${column?.title} in position ${
+          } was moved over column ${column?.name} in position ${
             taskPosition + 1
           } of ${tasksInColumn.length}`;
         }
         return `Task was moved over position ${taskPosition + 1} of ${
           tasksInColumn.length
-        } in column ${column?.title}`;
+        } in column ${column?.name}`;
       }
     },
     onDragEnd({ active, over }) {
       console.log("OVER = ", over);
       console.log("Active = ", active);
       if (!hasDraggableData(active) || !hasDraggableData(over)) {
-        pickedUpTaskColumn.current = null;
+        setPickedUpTaskColumn(null);
         return;
       }
       if (
@@ -276,7 +280,7 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
         const overColumnPosition = columnsId.findIndex((id) => id === over.id);
 
         return `Column ${
-          active.data.current.column.title
+          active.data.current.column.name
         } was dropped into position ${overColumnPosition + 1} of ${
           columnsId.length
         }`;
@@ -288,19 +292,19 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
           over.id,
           over.data.current.task.column_id as string
         );
-        if (over.data.current.task.column_id !== pickedUpTaskColumn.current) {
-          return `Task was dropped into column ${column?.title} in position ${
+        if (over.data.current.task.column_id !== pickedUpTaskColumn) {
+          return `Task was dropped into column ${column?.name} in position ${
             taskPosition + 1
           } of ${tasksInColumn.length}`;
         }
         return `Task was dropped into position ${taskPosition + 1} of ${
           tasksInColumn.length
-        } in column ${column?.title}`;
+        } in column ${column?.name}`;
       }
-      pickedUpTaskColumn.current = null;
+      setPickedUpTaskColumn(null);
     },
     onDragCancel({ active }) {
-      pickedUpTaskColumn.current = null;
+      setPickedUpTaskColumn(null);
       if (!hasDraggableData(active)) return;
       return `Dragging ${active.data.current?.type} cancelled.`;
     },
@@ -558,7 +562,7 @@ export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
 
     // Handle dropping a task over a column
     if (isActiveATask && overData?.type === "Column") {
-      console.log("Add Task to a new Column, ", overData.column.title);
+      console.log("Add Task to a new Column, ", overData.column.name);
       const activeIndex = tasks.findIndex((t) => t.id === activeId);
       const activeTask = tasks[activeIndex];
       const newColumnId = overId as ColumnId;

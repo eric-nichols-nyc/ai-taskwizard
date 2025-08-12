@@ -42,6 +42,16 @@ export default function KanbanViewPage() {
     );
   }
 
+  if (!board) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <p className="text-gray-600">No kanban board found.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {user ? (
