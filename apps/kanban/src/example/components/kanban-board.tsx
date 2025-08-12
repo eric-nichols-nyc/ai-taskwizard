@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Task, useTaskStore, type ColumnId } from "../utils/store";
+
 import { hasDraggableData } from "../utils";
 import {
   Announcements,
@@ -21,47 +21,28 @@ import type { Column } from "./board-column";
 import { BoardColumn, BoardContainer } from "./board-column";
 import NewSectionDialog from "./new-section-dialog";
 import { TaskCard } from "./task-card";
-import type { KanbanBoardData } from "@turbo-with-tailwind-v4/database/types";
+import type { KanbanBoardData, Task } from "@turbo-with-tailwind-v4/database/types";
 // import { coordinateGetter } from "./multipleContainersKeyboardPreset";
-
-interface KanbanBoardProps {
-  kanbanData?: KanbanBoardData | null;
+interface ColumnId {
+  id: string;
 }
 
-export function KanbanBoard({ kanbanData }: KanbanBoardProps) {
+interface KanbanBoardProps {
+  board: KanbanBoardData | null;
+  columns: Column[];
+  tasks: Task[];
+}
+
+export function KanbanBoard({ board, columns, tasks }: KanbanBoardProps) {
   // Use database data if available, otherwise fall back to local store
-  const storeColumns = useTaskStore((state) => state.columns);
-  const storeTasks = useTaskStore((state) => state.tasks);
-  const setColumns = useTaskStore((state) => state.setCols);
-  const setTasks = useTaskStore((state) => state.setTasks);
+  // const storeColumns = useTaskStore((state) => state.columns);
+  // const storeTasks = useTaskStore((state) => state.tasks);
+  // const setColumns = useTaskStore((state) => state.setCols);
+  // const setTasks = useTaskStore((state) => state.setTasks);
 
-  // Transform database data to match local store types
-  const transformedColumns = useMemo(() => {
-    if (!kanbanData?.columns) return storeColumns;
-    return kanbanData.columns.map(col => ({
-      id: col.id,
-      title: col.name, // Transform 'name' to 'title'
-      description: '', // Add missing description property
-      position: col.position,
-    }));
-  }, [kanbanData?.columns, storeColumns]);
-
-  const transformedTasks = useMemo(() => {
-    if (!kanbanData?.tasks) return storeTasks;
-    return kanbanData.tasks.map(task => ({
-      id: task.id,
-      title: task.title,
-      description: task.description || '',
-      column_id: task.column_id,
-      status: task.status || 'todo', // Handle nullable status
-      position: task.position,
-      index: 0, // Add missing index property
-    }));
-  }, [kanbanData?.tasks, storeTasks]);
-
-  // Use transformed data
-  const columns = transformedColumns;
-  const tasks = transformedTasks;
+  console.log("board = ", board);
+  console.log("columns = ", columns);
+  console.log("tasks = ", tasks);
 
   const pickedUpTaskColumn = useRef<ColumnId | null>(null);
   const columnsId = useMemo(() => columns.map((col) => col.id), [columns]);
@@ -407,7 +388,9 @@ export function KanbanBoard({ kanbanData }: KanbanBoardProps) {
     if (isActiveAColumn) {
       const activeColumnIndex = columns.findIndex((col) => col.id === activeId);
       const overColumnIndex = columns.findIndex((col) => col.id === overId);
-      setColumns(arrayMove(columns, activeColumnIndex, overColumnIndex));
+      console.log("Active column index = ", activeColumnIndex);
+      console.log("Over column index = ", overColumnIndex);
+      //setColumns(arrayMove(columns, activeColumnIndex, overColumnIndex));
       return;
     }
     // // Handle Task reordering
@@ -536,7 +519,12 @@ export function KanbanBoard({ kanbanData }: KanbanBoardProps) {
         );
         console.log("New position:", newPosition);
         activeTask.position = newPosition;
-        setTasks(arrayMove(tasks, activeIndex, overIndex));
+        console.log("Active task = ", activeTask);
+        console.log("Over task = ", overTask);
+        console.log("Active index = ", activeIndex);
+        console.log("Over index = ", overIndex);
+        console.log("Tasks = ", tasks);
+        //setTasks(arrayMove(tasks, activeIndex, overIndex));
       }
 
       // If tasks are in different columns, update the active task's status
@@ -558,13 +546,19 @@ export function KanbanBoard({ kanbanData }: KanbanBoardProps) {
           overIndex
         );
         activeTask.position = newPosition;
-        setTasks(arrayMove(tasks, activeIndex, overIndex));
+        // TODO: Update the task in the database
+        console.log("Active task = ", activeTask);
+        console.log("Over task = ", overTask);
+        console.log("Active index = ", activeIndex);
+        console.log("Over index = ", overIndex);
+        console.log("Tasks = ", tasks);
+        //setTasks(arrayMove(tasks, activeIndex, overIndex));
       }
     }
 
     // Handle dropping a task over a column
     if (isActiveATask && overData?.type === "Column") {
-      console.log("Add new Task to Column, ", overData.column.title);
+      console.log("Add Task to a new Column, ", overData.column.title);
       const activeIndex = tasks.findIndex((t) => t.id === activeId);
       const activeTask = tasks[activeIndex];
       const newColumnId = overId as ColumnId;
@@ -583,7 +577,12 @@ export function KanbanBoard({ kanbanData }: KanbanBoardProps) {
         const targetIndex = previousTasks.length; // Add to end of target column
 
         activeTask.position = newPosition;
-        setTasks(arrayMove(tasks, activeIndex, targetIndex)); // Just update the task properties, don't reorder
+        // TODO: Update the task in the database
+        console.log("Active task = ", activeTask);
+        console.log("targetIndex= ", targetIndex);
+        console.log("Active index = ", activeIndex);
+        console.log("Tasks = ", tasks);
+        //setTasks(arrayMove(tasks, activeIndex, targetIndex)); // Just update the task properties, don't reorder
       }
     }
   }

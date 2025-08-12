@@ -7,12 +7,15 @@ import { useTaskStore } from "../utils/store";
 import { useAuth } from "@turbo-with-tailwind-v4/database";
 // get user kanban board from the database
 import { useDefaultKanban } from "@turbo-with-tailwind-v4/database/use-tasks";
-
+import {useKanbanBoardState} from "../../hooks/use-kanban-board";
 export default function KanbanViewPage() {
   const resetStore = useTaskStore((state) => state.resetStore);
   const { user } = useAuth();
-  const { data: kanbanData, isLoading, error } = useDefaultKanban();
-
+  const { data: kanbanData} = useDefaultKanban();
+  const { board, columns, tasks, isLoading, error  } = useKanbanBoardState();
+  console.log("board = ", board);
+  console.log("columns = ", columns);
+  console.log("tasks = ", tasks);
   console.log("user from useAuth = ", user);
   console.log("kanban data from database = ", kanbanData);
   console.log("isLoading = ", isLoading);
@@ -49,7 +52,7 @@ export default function KanbanViewPage() {
               Reset to Default
             </Button>
           </div>
-          <KanbanBoard kanbanData={kanbanData} />
+          <KanbanBoard board={board} columns={columns} tasks={tasks} />
         </div>
       ) : (
         <div>No user</div>
