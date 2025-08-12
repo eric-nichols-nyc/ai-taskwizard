@@ -21,17 +21,51 @@ import type { Column } from "./board-column";
 import { BoardColumn, BoardContainer } from "./board-column";
 import NewSectionDialog from "./new-section-dialog";
 import { TaskCard } from "./task-card";
+import type { KanbanBoardData } from "@turbo-with-tailwind-v4/database/types";
 // import { coordinateGetter } from "./multipleContainersKeyboardPreset";
 
-export function KanbanBoard() {
-  const columns = useTaskStore((state) => state.columns);
+interface KanbanBoardProps {
+  kanbanData?: KanbanBoardData | null;
+}
+
+export function KanbanBoard({ kanbanData }: KanbanBoardProps) {
+  // Use database data if available, otherwise fall back to local store
+  const storeColumns = useTaskStore((state) => state.columns);
+  const storeTasks = useTaskStore((state) => state.tasks);
   const setColumns = useTaskStore((state) => state.setCols);
+  const setTasks = useTaskStore((state) => state.setTasks);
+
+  // Transform database data to match local store types
+  const transformedColumns = useMemo(() => {
+    if (!kanbanData?.columns) return storeColumns;
+    return kanbanData.columns.map(col => ({
+      id: col.id,
+      title: col.name, // Transform 'name' to 'title'
+      description: '', // Add missing description property
+      position: col.position,
+    }));
+  }, [kanbanData?.columns, storeColumns]);
+
+  const transformedTasks = useMemo(() => {
+    if (!kanbanData?.tasks) return storeTasks;
+    return kanbanData.tasks.map(task => ({
+      id: task.id,
+      title: task.title,
+      description: task.description || '',
+      column_id: task.column_id,
+      status: task.status || 'todo', // Handle nullable status
+      position: task.position,
+      index: 0, // Add missing index property
+    }));
+  }, [kanbanData?.tasks, storeTasks]);
+
+  // Use transformed data
+  const columns = transformedColumns;
+  const tasks = transformedTasks;
+
   const pickedUpTaskColumn = useRef<ColumnId | null>(null);
   const columnsId = useMemo(() => columns.map((col) => col.id), [columns]);
 
-  // const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const tasks = useTaskStore((state) => state.tasks);
-  const setTasks = useTaskStore((state) => state.setTasks);
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
   const [isMounted, setIsMounted] = useState<boolean>(false);
 

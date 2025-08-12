@@ -5,11 +5,40 @@ import { Button } from "@turbo-with-tailwind-v4/design-system/components/ui/butt
 import { useTaskStore } from "../utils/store";
 // get the user from the database
 import { useAuth } from "@turbo-with-tailwind-v4/database";
+// get user kanban board from the database
+import { useDefaultKanban } from "@turbo-with-tailwind-v4/database/use-tasks";
 
 export default function KanbanViewPage() {
   const resetStore = useTaskStore((state) => state.resetStore);
   const { user } = useAuth();
+  const { data: kanbanData, isLoading, error } = useDefaultKanban();
+
   console.log("user from useAuth = ", user);
+  console.log("kanban data from database = ", kanbanData);
+  console.log("isLoading = ", isLoading);
+  console.log("error = ", error);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+          <p className="mt-2 text-gray-600">Loading your kanban board...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <p className="text-red-600">Error loading kanban board: {error.message}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {user ? (
@@ -20,7 +49,7 @@ export default function KanbanViewPage() {
               Reset to Default
             </Button>
           </div>
-          <KanbanBoard />
+          <KanbanBoard kanbanData={kanbanData} />
         </div>
       ) : (
         <div>No user</div>
