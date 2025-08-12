@@ -1,25 +1,20 @@
 //import { Heading } from '@/components/ui/heading';
 import { KanbanBoard } from "./kanban-board";
 import NewTaskDialog from "./new-task-dialog";
-import { Button } from "@turbo-with-tailwind-v4/design-system/components/ui/button";
-import { useTaskStore } from "../utils/store";
+
 // get the user from the database
 import { useAuth } from "@turbo-with-tailwind-v4/database";
 // get user kanban board from the database
-import { useDefaultKanban } from "@turbo-with-tailwind-v4/database/use-tasks";
 import {useKanbanBoardState} from "../../hooks/use-kanban-board";
+import { Task } from "@turbo-with-tailwind-v4/database/types";
 export default function KanbanViewPage() {
-  const resetStore = useTaskStore((state) => state.resetStore);
   const { user } = useAuth();
-  const { data: kanbanData} = useDefaultKanban();
-  const { board, columns, tasks, isLoading, error  } = useKanbanBoardState();
-  console.log("board = ", board);
-  console.log("columns = ", columns);
-  console.log("tasks = ", tasks);
-  console.log("user from useAuth = ", user);
-  console.log("kanban data from database = ", kanbanData);
-  console.log("isLoading = ", isLoading);
-  console.log("error = ", error);
+  const { board, columns, tasks, isLoading, error,updateTask  } = useKanbanBoardState();
+
+  const handleUpdateTask = (task: Task) => {
+    console.log("**********handleUpdateTask = ", task);
+    updateTask(task);
+  }
 
   if (isLoading) {
     return (
@@ -58,11 +53,8 @@ export default function KanbanViewPage() {
         <div>
           <div className="flex items-start justify-between">
             <NewTaskDialog />
-            <Button variant="outline" onClick={resetStore} className="text-sm">
-              Reset to Default
-            </Button>
           </div>
-          <KanbanBoard board={board} columns={columns} tasks={tasks} />
+          <KanbanBoard board={board} columns={columns} tasks={tasks} updateTask={handleUpdateTask} />
         </div>
       ) : (
         <div>No user</div>

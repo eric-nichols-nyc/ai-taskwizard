@@ -62,6 +62,7 @@ export function useKanbanBoardState() {
   };
 
   const updateTask = (task: Task, onSuccess?: () => void) => {
+    console.log('========updateTask', task);
     updateTaskMutation.mutate({id: task.id, updates: task}, {
       onSuccess: () => {
         setKanbanBoard(prev => prev ? {

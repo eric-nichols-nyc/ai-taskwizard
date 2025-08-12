@@ -1,8 +1,11 @@
 import { create } from 'zustand';
-import { v4 as uuid } from 'uuid';
+// import { v4 as uuid } from 'uuid';
 import { UniqueIdentifier } from '@dnd-kit/core';
-import { Column } from '../components/board-column';
-
+// import { Column } from '../components/board-column';
+type Column = {
+  id: string;
+  title: string;
+}
 const defaultCols = [
   {
     id: 'col-todo',
@@ -43,7 +46,7 @@ export type State = {
 const createInitialTasks = (): Task[] => {
   const todoCol = defaultCols[0];
   const inProgressCol = defaultCols[1];
-  const doneCol = defaultCols[2];
+  // const doneCol = defaultCols[2];
 
   return [
     {
@@ -157,7 +160,7 @@ export const useTaskStore = create<State & Actions>()((set) => ({
         tasks: [
           ...state.tasks,
           {
-            id: uuid(),
+            id: 'task-1',
             title,
             description,
             status: firstColumnId as Status,
@@ -178,7 +181,7 @@ export const useTaskStore = create<State & Actions>()((set) => ({
     set((state) => ({
       columns: [
         ...state.columns,
-        { title, id: uuid() }
+        { title, id: 'col-1' }
       ]
     })),
   dragTask: (id: string | null) => set({ draggedTask: id }),
