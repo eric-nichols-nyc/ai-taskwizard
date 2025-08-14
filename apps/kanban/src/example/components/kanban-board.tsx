@@ -322,7 +322,9 @@ export function KanbanBoard({ board, columns, tasks, updateTask }: KanbanBoardPr
             <Fragment key={col.id}>
               <BoardColumn
                 column={col}
-                tasks={tasks.filter((task) => task.column_id === col.id)}
+                tasks={tasks
+                  .filter((task) => task.column_id === col.id)
+                  .sort((a, b) => a.position - b.position)}
               />
               {index === columns?.length - 1 && (
                 <div className="w-[300px] hidden">
@@ -342,9 +344,9 @@ export function KanbanBoard({ board, columns, tasks, updateTask }: KanbanBoardPr
               <BoardColumn
                 isOverlay
                 column={activeColumn}
-                tasks={tasks.filter(
-                  (task) => task.column_id === activeColumn.id
-                )}
+                tasks={tasks
+                  .filter((task) => task.column_id === activeColumn.id)
+                  .sort((a, b) => a.position - b.position)}
               />
             )}
             {activeTask && <TaskCard task={activeTask} isOverlay />}
